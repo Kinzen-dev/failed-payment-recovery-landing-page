@@ -3,10 +3,49 @@ import { getResend, NOTIFICATION_EMAIL } from "@/lib/resend";
 
 export const dynamic = "force-dynamic";
 
+// ---------------------------------------------------------------------------
+// In-memory rate limiter — max 3 submissions per IP per hour
+// ---------------------------------------------------------------------------
+const rateLimit = new Map<string, number[]>();
+const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
+const RATE_LIMIT_MAX = 3;
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const timestamps = (rateLimit.get(ip) ?? []).filter(
+    (t) => now - t < RATE_LIMIT_WINDOW
+  );
+  if (timestamps.length >= RATE_LIMIT_MAX) {
+    return true;
+  }
+  timestamps.push(now);
+  rateLimit.set(ip, timestamps);
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    // Rate limiting
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+      req.headers.get("x-real-ip") ??
+      "unknown";
+
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
-    const { name, email, company, mrrRange, painPoint } = body;
+    const { name, email, company, mrrRange, painPoint, website } = body;
+
+    // Honeypot — if the hidden "website" field is filled, it's a bot
+    if (website) {
+      // Return success to not tip off the bot, but don't send email
+      return NextResponse.json({ success: true });
+    }
 
     if (!name || !email) {
       return NextResponse.json(

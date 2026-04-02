@@ -15,6 +15,7 @@ interface FormData {
   company: string;
   mrrRange: string;
   painPoint: string;
+  website: string; // honeypot
 }
 
 // ---------------------------------------------------------------------------
@@ -232,6 +233,7 @@ export default function WaitlistForm() {
     company: "",
     mrrRange: "",
     painPoint: "",
+    website: "", // honeypot
   });
   const [formState, setFormState] = useState<FormState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -391,6 +393,20 @@ export default function WaitlistForm() {
                     initial="hidden"
                     animate="visible"
                   >
+                    {/* Honeypot — hidden from humans, bots auto-fill it */}
+                    <div className="absolute overflow-hidden" style={{ left: "-9999px", top: "-9999px", height: 0, width: 0 }} aria-hidden="true">
+                      <label htmlFor="website">Website</label>
+                      <input
+                        id="website"
+                        name="website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formData.website}
+                        onChange={handleChange}
+                      />
+                    </div>
+
                     {/* Name */}
                     <motion.div variants={itemVariants}>
                       <label

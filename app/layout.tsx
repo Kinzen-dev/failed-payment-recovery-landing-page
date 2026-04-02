@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://recoverpay.app"),
   title: "RecoverPay — Stop Losing Revenue to Failed Payments",
   description:
     "SaaS companies lose 5-10% of MRR from failed payments. RecoverPay recovers 60%+ automatically with smart retry logic and dunning emails. Join the waitlist.",
